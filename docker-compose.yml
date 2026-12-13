@@ -1,0 +1,15 @@
+services:
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: triage-desk/notification-service:latest
+    container_name: triage-notification-service
+    restart: unless-stopped
+    env_file:
+      - .env
+
+networks:
+  default:
+    name: triage-net
+    external: true

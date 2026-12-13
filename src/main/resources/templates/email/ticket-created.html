@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Support Ticket Received</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 24px;">
+<h2 style="color: #111827;">We've received your support ticket</h2>
+<p>Hello,</p>
+<p>Your support request has been logged and queued for our team.</p>
+<table style="border-collapse: collapse; width: 100%; margin: 20px 0;">
+    <tr>
+        <th scope="row" style="text-align: left; padding: 8px; border: 1px solid #e5e7eb; font-weight: bold;">Ticket ID</th>
+        <td style="padding: 8px; border: 1px solid #e5e7eb;" th:text="${ticketId}">00000000</td>
+    </tr>
+    <tr>
+        <th scope="row" style="text-align: left; padding: 8px; border: 1px solid #e5e7eb; font-weight: bold;">Subject</th>
+        <td style="padding: 8px; border: 1px solid #e5e7eb;" th:text="${subject}">Ticket Subject</td>
+    </tr>
+    <tr>
+        <th scope="row" style="text-align: left; padding: 8px; border: 1px solid #e5e7eb; font-weight: bold;">Target Response (SLA)</th>
+        <td style="padding: 8px; border: 1px solid #e5e7eb;" th:text="${slaDueAt}">2026-12-14 15:00 UTC</td>
+    </tr>
+</table>
+<p style="font-size: 13px; color: #6b7280;">
+    We'll notify you as soon as an agent picks up your ticket.
+</p>
+</body>
+</html>
+

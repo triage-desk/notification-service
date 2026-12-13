@@ -1,0 +1,95 @@
+server:
+  port: ${SERVER_PORT:8084}
+  shutdown: graceful
+
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: ${SERVICE_NAME:triage-notification-service}
+  threads:
+    virtual:
+      enabled: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${spring.application.name}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+    template:
+      observation-enabled: true
+    listener:
+      ack-mode: record
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:1}
+      observation-enabled: true
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+logging:
+  structured:
+    format:
+      console: logstash
+  level:
+    root: info
+    dev.eyad_sharkawy.triage_desk: debug
+
+management:
+  health:
+    mail:
+      enabled: false
+  observations:
+    enable:
+      tasks: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}
+
+app:
+  notification:
+    from-address: ${APP_NOTIFICATION_FROM_ADDRESS:${MAIL_USERNAME:}}
+    from-name: ${APP_NOTIFICATION_FROM_NAME:Triage Desk}
+    notifications-topic: ${KAFKA_NOTIFICATIONS_TOPIC:triage-desk.command.notifications}
+    tickets-topic: ${KAFKA_TICKETS_TOPIC:triage-desk.command.tickets}
+    deduplication-ttl: ${APP_NOTIFICATION_DEDUPLICATION_TTL:24h}
+    deduplication-enabled: ${APP_NOTIFICATION_DEDUPLICATION_ENABLED:true}
