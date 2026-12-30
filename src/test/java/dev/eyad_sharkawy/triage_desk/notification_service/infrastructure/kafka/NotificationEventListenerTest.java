@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.eyad_sharkawy.triage_desk.common.context.TenantContext;
+import dev.eyad_sharkawy.triage_desk.common.domain.TicketPriority;
 import dev.eyad_sharkawy.triage_desk.common.events.EventTypes;
 import dev.eyad_sharkawy.triage_desk.common.events.KafkaEventHeaders;
 import dev.eyad_sharkawy.triage_desk.common.events.TenantVerificationRequestedEvent;
@@ -163,7 +164,7 @@ class NotificationEventListenerTest {
                         UUID.fromString("33333333-3333-3333-3333-333333333333"),
                         "customer@acme.com",
                         "Account locked",
-                        "HIGH",
+                        TicketPriority.HIGH,
                         Instant.parse("2026-12-13T14:00:00Z"),
                         Instant.parse("2026-12-14T14:00:00Z"));
 
@@ -201,7 +202,7 @@ class NotificationEventListenerTest {
                         UUID.fromString("33333333-3333-3333-3333-333333333333"),
                         "customer@acme.com",
                         "Account locked",
-                        "HIGH",
+                        TicketPriority.HIGH,
                         Instant.parse("2026-12-13T14:00:00Z"),
                         Instant.parse("2026-12-14T14:00:00Z"));
 

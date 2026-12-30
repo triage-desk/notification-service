@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import dev.eyad_sharkawy.triage_desk.common.domain.TicketPriority;
 import dev.eyad_sharkawy.triage_desk.common.events.TenantVerificationRequestedEvent;
 import dev.eyad_sharkawy.triage_desk.common.events.TicketCreatedEvent;
 import dev.eyad_sharkawy.triage_desk.notification_service.infrastructure.dedup.EmailDeduplicationStore;
@@ -134,7 +135,7 @@ class NotificationDispatchServiceTest {
                 UUID.fromString("33333333-3333-3333-3333-333333333333"),
                 "customer@acme.com",
                 "Need help",
-                "MEDIUM",
+                TicketPriority.MEDIUM,
                 now,
                 now.plusSeconds(86400));
     }

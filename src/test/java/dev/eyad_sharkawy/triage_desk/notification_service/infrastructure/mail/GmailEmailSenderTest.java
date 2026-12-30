@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.eyad_sharkawy.triage_desk.common.domain.TicketPriority;
 import dev.eyad_sharkawy.triage_desk.common.events.TenantVerificationRequestedEvent;
 import dev.eyad_sharkawy.triage_desk.common.events.TicketCreatedEvent;
 import dev.eyad_sharkawy.triage_desk.notification_service.infrastructure.config.NotificationProperties;
@@ -109,7 +110,7 @@ class GmailEmailSenderTest {
                         customerId,
                         "customer@acme.com",
                         "VPN login broken",
-                        "URGENT",
+                        TicketPriority.URGENT,
                         createdAt,
                         slaDueAt);
 
@@ -172,7 +173,7 @@ class GmailEmailSenderTest {
                         UUID.randomUUID(),
                         "invalid address with spaces",
                         "Billing issue",
-                        "LOW",
+                        TicketPriority.LOW,
                         Instant.now(),
                         Instant.now().plusSeconds(3600));
 
