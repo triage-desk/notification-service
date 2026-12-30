@@ -3,6 +3,7 @@ package dev.eyad_sharkawy.triage_desk.notification_service.infrastructure.config
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.eyad_sharkawy.triage_desk.common.domain.TicketPriority;
 import dev.eyad_sharkawy.triage_desk.common.events.TenantVerificationRequestedEvent;
 import dev.eyad_sharkawy.triage_desk.common.events.TicketCreatedEvent;
 import java.time.Instant;
@@ -44,7 +45,7 @@ class JacksonConfigTest {
                         UUID.fromString("33333333-3333-3333-3333-333333333333"),
                         "customer@acme.com",
                         "Cannot reset password",
-                        "HIGH",
+                        TicketPriority.HIGH,
                         requestedAt,
                         expiresAt);
 
@@ -52,5 +53,28 @@ class JacksonConfigTest {
         assertThat(ticketJson).contains("2026-12-13T14:50:00Z");
         assertThat(objectMapper.readValue(ticketJson, TicketCreatedEvent.class))
                 .isEqualTo(ticketEvent);
+    }
+
+    @Test
+    @DisplayName("Should fall back to TicketPriority.NONE for unknown priority values")
+    void shouldFallbackToNoneForUnknownTicketPriority() throws Exception {
+        String jsonWithUnknownPriority =
+                """
+                {
+                  "ticketId": "11111111-1111-1111-1111-111111111111",
+                  "tenantId": "22222222-2222-2222-2222-222222222222",
+                  "customerId": "33333333-3333-3333-3333-333333333333",
+                  "customerEmail": "customer@acme.com",
+                  "subject": "Cannot reset password",
+                  "priority": "CRITICAL",
+                  "createdAt": "2026-12-13T14:20:00Z",
+                  "slaDueAt": "2026-12-13T14:50:00Z"
+                }
+                """;
+
+        TicketCreatedEvent deserialized =
+                objectMapper.readValue(jsonWithUnknownPriority, TicketCreatedEvent.class);
+
+        assertThat(deserialized.priority()).isEqualTo(TicketPriority.NONE);
     }
 }
