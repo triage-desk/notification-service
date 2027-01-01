@@ -36,7 +36,7 @@ class NotificationDispatchServiceTest {
     @DisplayName("Should send onboarding verification email on first delivery")
     void shouldSendOnboardingVerificationOnFirstDelivery() {
         TenantVerificationRequestedEvent event = sampleVerificationEvent();
-        String expectedKey = "notification:sent:onboarding:evt-1";
+        String expectedKey = "notification:sent:onboarding:" + event.eventId();
         when(deduplicationStore.tryAcquire(expectedKey)).thenReturn(true);
 
         dispatchService.sendOnboardingVerification(event);
@@ -48,7 +48,7 @@ class NotificationDispatchServiceTest {
     @DisplayName("Should skip onboarding verification email on duplicate delivery")
     void shouldSkipDuplicateOnboardingVerification() {
         TenantVerificationRequestedEvent event = sampleVerificationEvent();
-        String expectedKey = "notification:sent:onboarding:evt-1";
+        String expectedKey = "notification:sent:onboarding:" + event.eventId();
         when(deduplicationStore.tryAcquire(expectedKey)).thenReturn(false);
 
         dispatchService.sendOnboardingVerification(event);
@@ -60,7 +60,7 @@ class NotificationDispatchServiceTest {
     @DisplayName("Should release onboarding dedup key when email delivery fails")
     void shouldReleaseOnboardingDedupKeyOnFailure() {
         TenantVerificationRequestedEvent event = sampleVerificationEvent();
-        String expectedKey = "notification:sent:onboarding:evt-1";
+        String expectedKey = "notification:sent:onboarding:" + event.eventId();
         when(deduplicationStore.tryAcquire(expectedKey)).thenReturn(true);
         doThrow(new EmailDeliveryException("SMTP error", new RuntimeException()))
                 .when(emailSender)
@@ -115,7 +115,7 @@ class NotificationDispatchServiceTest {
     private TenantVerificationRequestedEvent sampleVerificationEvent() {
         Instant now = Instant.parse("2026-12-13T14:20:00Z");
         return new TenantVerificationRequestedEvent(
-                "evt-1",
+                UUID.randomUUID(),
                 "Acme Corp",
                 "tenant_acme_123456",
                 "owner@acme.com",

@@ -59,7 +59,7 @@ class GmailEmailSenderTest {
         Instant expiresAt = Instant.parse("2026-12-13T14:50:00Z");
         TenantVerificationRequestedEvent event =
                 new TenantVerificationRequestedEvent(
-                        "evt-100",
+                        UUID.randomUUID(),
                         "Acme Corp",
                         "tenant_acme_123456",
                         "owner@acme.com",
@@ -140,7 +140,7 @@ class GmailEmailSenderTest {
     void shouldWrapMailExceptionPreservingCause() {
         TenantVerificationRequestedEvent event =
                 new TenantVerificationRequestedEvent(
-                        "evt-101",
+                        UUID.randomUUID(),
                         "Acme Corp",
                         "tenant_acme_123456",
                         "owner@acme.com",

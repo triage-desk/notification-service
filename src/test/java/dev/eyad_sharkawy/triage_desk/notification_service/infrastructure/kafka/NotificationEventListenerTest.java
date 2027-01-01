@@ -59,7 +59,7 @@ class NotificationEventListenerTest {
         Instant now = Instant.parse("2026-12-13T14:20:00Z");
         TenantVerificationRequestedEvent event =
                 new TenantVerificationRequestedEvent(
-                        "evt-1",
+                        UUID.randomUUID(),
                         "Acme Corp",
                         "tenant_acme_123456",
                         "owner@acme.com",
@@ -133,7 +133,7 @@ class NotificationEventListenerTest {
         Instant now = Instant.now();
         TenantVerificationRequestedEvent invalidEmailEvent =
                 new TenantVerificationRequestedEvent(
-                        "evt-1",
+                        UUID.randomUUID(),
                         "Acme Corp",
                         "tenant_acme_123456",
                         "not-an-email",

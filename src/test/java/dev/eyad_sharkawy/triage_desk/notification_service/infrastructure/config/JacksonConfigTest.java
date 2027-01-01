@@ -22,7 +22,7 @@ class JacksonConfigTest {
         Instant expiresAt = Instant.parse("2026-12-13T14:50:00Z");
         TenantVerificationRequestedEvent verificationEvent =
                 new TenantVerificationRequestedEvent(
-                        "evt-1",
+                        UUID.randomUUID(),
                         "Acme Corp",
                         "tenant_acme_123456",
                         "owner@acme.com",
