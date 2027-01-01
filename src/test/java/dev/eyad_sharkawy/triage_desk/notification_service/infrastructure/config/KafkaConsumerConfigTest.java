@@ -94,12 +94,13 @@ class KafkaConsumerConfigTest {
     @DisplayName(
             "Should not send to -dlt on first transient EmailDeliveryException when retries remain")
     void shouldNotSendToDeadLetterTopicOnFirstRetryableFailure() {
-        ConsumerRecord<String, String> record =
+        ConsumerRecord<String, String> consumerRecord =
                 new ConsumerRecord<>("triage-desk.command.notifications", 0, 10L, "k1", "{}");
         EmailDeliveryException transientFailure =
                 new EmailDeliveryException("SMTP timeout", new RuntimeException());
 
-        boolean handled = errorHandler.handleOne(transientFailure, record, consumer, container);
+        boolean handled =
+                errorHandler.handleOne(transientFailure, consumerRecord, consumer, container);
 
         assertThat(handled).isFalse();
         verify(kafkaTemplate, never()).send(any(ProducerRecord.class));
