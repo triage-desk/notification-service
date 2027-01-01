@@ -28,8 +28,9 @@ class EmailMessageTest {
         assertThat(message.to()).isEqualTo("eyad@example.com");
         assertThat(message.subject()).isEqualTo("Welcome");
         assertThat(message.templateName()).isEqualTo("email/tenant-verification");
-        assertThat(message.variables()).containsEntry("firstName", "Eyad");
-        assertThatThrownBy(() -> message.variables().put("extra", "value"))
+        Map<String, Object> variables = message.variables();
+        assertThat(variables).containsEntry("firstName", "Eyad");
+        assertThatThrownBy(() -> variables.put("extra", "value"))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 

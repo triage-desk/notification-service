@@ -35,12 +35,12 @@ public class NotificationEventListener {
     @KafkaListener(
             topics = "${app.notification.notifications-topic}",
             groupId = "${spring.application.name}")
-    public void onNotificationEvent(ConsumerRecord<String, String> record)
+    public void onNotificationEvent(ConsumerRecord<String, String> consumerRecord)
             throws JsonProcessingException {
-        String eventType = requireEventType(record, "notifications");
+        String eventType = requireEventType(consumerRecord, "notifications");
 
         if (EventTypes.TENANT_VERIFICATION_REQUESTED.equals(eventType)) {
-            String payload = requirePayload(record, "notifications");
+            String payload = requirePayload(consumerRecord, "notifications");
             TenantVerificationRequestedEvent event =
                     objectMapper.readValue(payload, TenantVerificationRequestedEvent.class);
             validate(event);
@@ -54,12 +54,12 @@ public class NotificationEventListener {
     @KafkaListener(
             topics = "${app.notification.tickets-topic}",
             groupId = "${spring.application.name}")
-    public void onTicketEvent(ConsumerRecord<String, String> record)
+    public void onTicketEvent(ConsumerRecord<String, String> consumerRecord)
             throws JsonProcessingException {
-        String eventType = requireEventType(record, "tickets");
+        String eventType = requireEventType(consumerRecord, "tickets");
 
         if (EventTypes.TICKET_CREATED.equals(eventType)) {
-            String payload = requirePayload(record, "tickets");
+            String payload = requirePayload(consumerRecord, "tickets");
             TicketCreatedEvent event = objectMapper.readValue(payload, TicketCreatedEvent.class);
             validate(event);
 
@@ -75,8 +75,9 @@ public class NotificationEventListener {
         log.debug("Ignoring unsupported ticket event type '{}'", eventType);
     }
 
-    private String requireEventType(ConsumerRecord<String, String> record, String topicLabel) {
-        String eventType = extractHeader(record, KafkaEventHeaders.EVENT_TYPE);
+    private String requireEventType(
+            ConsumerRecord<String, String> consumerRecord, String topicLabel) {
+        String eventType = extractHeader(consumerRecord, KafkaEventHeaders.EVENT_TYPE);
         if (eventType == null || eventType.isBlank()) {
             throw new IllegalArgumentException(
                     "Missing X-Event-Type header on " + topicLabel + " topic");
@@ -84,8 +85,9 @@ public class NotificationEventListener {
         return eventType;
     }
 
-    private String requirePayload(ConsumerRecord<String, String> record, String topicLabel) {
-        String payload = record.value();
+    private String requirePayload(
+            ConsumerRecord<String, String> consumerRecord, String topicLabel) {
+        String payload = consumerRecord.value();
         if (payload == null || payload.isBlank()) {
             throw new IllegalArgumentException("Empty payload on " + topicLabel + " topic");
         }
@@ -100,8 +102,8 @@ public class NotificationEventListener {
     }
 
     private @Nullable String extractHeader(
-            ConsumerRecord<String, String> record, String headerName) {
-        Header header = record.headers().lastHeader(headerName);
+            ConsumerRecord<String, String> consumerRecord, String headerName) {
+        Header header = consumerRecord.headers().lastHeader(headerName);
         if (header == null || header.value() == null) {
             return null;
         }

@@ -69,14 +69,14 @@ class NotificationEventListenerTest {
                         "http://localhost:4200/onboarding/verify?token=tok-123",
                         now,
                         now.plusSeconds(1800));
-        ConsumerRecord<String, String> record =
+        ConsumerRecord<String, String> consumerRecord =
                 recordWithHeader(
                         "triage-desk.command.notifications",
                         "tenant_acme_123456",
                         objectMapper.writeValueAsString(event),
                         EventTypes.TENANT_VERIFICATION_REQUESTED);
 
-        listener.onNotificationEvent(record);
+        listener.onNotificationEvent(consumerRecord);
 
         verify(dispatchService).sendOnboardingVerification(event);
     }
@@ -84,14 +84,14 @@ class NotificationEventListenerTest {
     @Test
     @DisplayName("Should ignore unsupported event type on notifications topic")
     void shouldIgnoreUnsupportedNotificationEventType() throws Exception {
-        ConsumerRecord<String, String> record =
+        ConsumerRecord<String, String> consumerRecord =
                 recordWithHeader(
                         "triage-desk.command.notifications",
                         "key",
                         "{}",
                         "SomeFutureNotificationEvent");
 
-        listener.onNotificationEvent(record);
+        listener.onNotificationEvent(consumerRecord);
 
         verifyNoInteractions(dispatchService);
     }
@@ -177,14 +177,14 @@ class NotificationEventListenerTest {
                 .when(dispatchService)
                 .sendTicketCreated(any(TicketCreatedEvent.class));
 
-        ConsumerRecord<String, String> record =
+        ConsumerRecord<String, String> consumerRecord =
                 recordWithHeader(
                         "triage-desk.command.tickets",
                         event.ticketId().toString(),
                         objectMapper.writeValueAsString(event),
                         EventTypes.TICKET_CREATED);
 
-        listener.onTicketEvent(record);
+        listener.onTicketEvent(consumerRecord);
 
         assertThat(capturedTenantId.get()).isEqualTo(tenantId);
         assertThat(TenantContext.getTenantId()).isNull();
@@ -213,14 +213,14 @@ class NotificationEventListenerTest {
                 .when(dispatchService)
                 .sendTicketCreated(event);
 
-        ConsumerRecord<String, String> record =
+        ConsumerRecord<String, String> consumerRecord =
                 recordWithHeader(
                         "triage-desk.command.tickets",
                         event.ticketId().toString(),
                         objectMapper.writeValueAsString(event),
                         EventTypes.TICKET_CREATED);
 
-        assertThatThrownBy(() -> listener.onTicketEvent(record))
+        assertThatThrownBy(() -> listener.onTicketEvent(consumerRecord))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(TenantContext.getTenantId()).isNull();
     }
@@ -255,9 +255,11 @@ class NotificationEventListenerTest {
 
     private ConsumerRecord<String, String> recordWithHeader(
             String topic, String key, String value, String eventType) {
-        ConsumerRecord<String, String> record = new ConsumerRecord<>(topic, 0, 0L, key, value);
-        record.headers()
+        ConsumerRecord<String, String> consumerRecord =
+                new ConsumerRecord<>(topic, 0, 0L, key, value);
+        consumerRecord
+                .headers()
                 .add(KafkaEventHeaders.EVENT_TYPE, eventType.getBytes(StandardCharsets.UTF_8));
-        return record;
+        return consumerRecord;
     }
 }
